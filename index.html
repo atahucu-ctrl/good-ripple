@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Good Ripple — only good things, with receipts</title>
+<meta name="description" content="A morning feed of real, sourced good things happening in the world. No doom, no bait, every story links to its original publisher. Built for POIDH bounty #1627.">
+<meta property="og:title" content="Good Ripple — only good things, with receipts">
+<meta property="og:description" content="Real good news, auto-discovered every 3 hours, filtered in the open. POIDH #1627.">
+<meta property="og:image" content="og.png"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#fff8ec;--ink:#21312b;--mut:#5c6f66;--card:#fffdf7;--line:#e8dcc3;--acc:#0e7a5f;--sun:#f4a825;--chip:#f3e8cf}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:20px}
+header{text-align:center;padding:34px 10px 8px}
+.sun{width:74px;height:74px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd873,var(--sun));box-shadow:0 0 0 14px #fbe3ae,0 0 0 30px #fdf0d2}
+h1{font-size:clamp(38px,7vw,64px);margin:26px 0 4px;letter-spacing:-.5px}
+.tag{font-style:italic;color:var(--mut);font-size:clamp(16px,2.6vw,20px)}
+.meta{font-family:system-ui,sans-serif;font-size:13px;color:var(--mut);margin-top:14px}
+.meta b{color:var(--acc)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:24px 0 6px;font-family:system-ui,sans-serif}
+.chip{border:1px solid var(--line);background:var(--chip);padding:8px 15px;border-radius:999px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=search]{padding:9px 15px;border-radius:999px;border:1px solid var(--line);font-size:14px;min-width:210px;background:#fff}
+.hero{background:linear-gradient(135deg,#0e7a5f,#14532d);color:#fff;border-radius:22px;padding:30px;margin:22px 0;box-shadow:0 14px 34px rgba(20,83,45,.25)}
+.hero .k{font-family:system-ui,sans-serif;letter-spacing:2.5px;font-size:12px;text-transform:uppercase;color:#bfe8d8}
+.hero h2{font-size:clamp(24px,4.4vw,38px);line-height:1.2;margin:12px 0}
+.hero a{color:#ffd873}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.07)}
+.cat{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);font-weight:700}
+.card h3{margin:0;font-size:20px;line-height:1.3}.card h3 a{color:var(--ink);text-decoration:none}
+.card p{margin:0;color:var(--mut);font-size:15px;line-height:1.55;flex:1}
+.src{font-family:system-ui,sans-serif;font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.src a{color:var(--acc);font-weight:600}
+.actions{display:flex;gap:8px;font-family:system-ui,sans-serif}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0;line-height:1.65}
+section.panel h2{margin-top:0}
+code{background:var(--chip);padding:2px 7px;border-radius:6px;font-size:13px}
+footer{text-align:center;color:var(--mut);font-family:system-ui,sans-serif;font-size:13.5px;padding:30px 10px 44px;line-height:1.9}
+footer a{color:var(--acc)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-family:system-ui,sans-serif;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:560px){.hero{padding:22px}.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div class="sun"></div><h1>Good Ripple</h1>
+<div class="tag">Only good things happening in the world — with receipts.</div>
+<div class="meta" id="meta">Loading today's good things…</div></header>
+
+<div class="bar" id="chips"></div>
+<div class="bar"><input type="search" id="q" placeholder="Search good things…">
+<button class="btn" id="shuffle">↻ Another ripple</button>
+<a class="btn" href="https://github.com/atahucu-ctrl/good-ripple/issues/new?title=Good%20thing%20discovery&body=Link%20to%20the%20original%20source%3A%0AWhy%20it%20belongs%3A" target="_blank" rel="noopener">＋ Contribute a discovery</a></div>
+
+<div class="hero" id="hero"></div>
+<main class="grid" id="grid"></main>
+
+<section class="panel"><h2>How the ripple keeps going</h2>
+<p>Every <b>3 hours</b> a GitHub Actions job re-runs the open-source discovery script
+(<code>scripts/fetch_stories.py</code>): it pulls fresh stories from
+<b>Good News Network</b>, <b>Reasons to be Cheerful</b> and <b>Happy Eco News</b>,
+deduplicates them, sorts by date, and commits a new <code>data.json</code> — so this page
+keeps evolving long after the bounty ends, with no server and no account needed to read it.</p>
+<p><b>Filter, in the open:</b> headlines framed as doom or engagement bait
+(“you won't believe…”, “shocking…”, death/war/disaster framing) are rejected before they
+reach the feed. <span id="rejected"></span> Every card keeps the publisher's own headline
+and links straight to the original source — nothing here is invented positivity.</p>
+<p><b>Pass it on:</b> each story has its own shareable link (<code>#story=…</code>) and a
+“Ripple card” button that renders a postcard image you can download and share anywhere.</p></section>
+
+<footer>Built for <a href="https://poidh.borodutch.com/base/bounty/1627" target="_blank" rel="noopener">POIDH bounty #1627 — Build a social feed that only shows good things</a><br>
+Open source (MIT): <a href="https://github.com/atahucu-ctrl/good-ripple" target="_blank" rel="noopener">github.com/atahucu-ctrl/good-ripple</a> · No account, no tracking, no doom.</footer>
+</div><div class="toast" id="toast">Link copied — pass the ripple on</div>
+<script>
+let ALL=[],cat='All',query='';
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60);
+const when=d=>{const h=(Date.now()-new Date(d))/36e5;return h<1?'just now':h<24?Math.floor(h)+'h ago':Math.floor(h/24)+'d ago'};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function shareLink(s){return location.origin+location.pathname+'#story='+slug(s)}
+function card(s){return `<article class="card" id="c-${slug(s)}"><div class="cat">${esc(s.category)}</div>
+<h3><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></h3>
+<p>${esc(s.summary||'')}</p>
+<div class="src"><span>Source: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)} ↗</a></span><span>${when(s.date)}</span></div>
+<div class="actions"><button class="btn" onclick="copyLink('${slug(s)}')">Copy story link</button>
+<button class="btn" onclick="rippleCard('${slug(s)}')">Ripple card ↓</button></div></article>`}
+window.copyLink=sl=>{const s=ALL.find(x=>slug(x)===sl);navigator.clipboard.writeText(shareLink(s)).then(()=>toast('Link copied — pass the ripple on'))};
+window.rippleCard=sl=>{const s=ALL.find(x=>slug(x)===sl);const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
+x.fillStyle='#fff8ec';x.fillRect(0,0,1200,630);x.fillStyle='#f4a825';x.beginPath();x.arc(600,120,52,0,7);x.fill();
+x.fillStyle='#0e7a5f';x.font='700 30px system-ui';x.textAlign='center';x.fillText('GOOD RIPPLE · '+s.category.toUpperCase(),600,225);
+x.fillStyle='#21312b';x.font='52px Georgia';const words=s.title.split(' ');let line='',y=300;
+for(const w of words){if((line+' '+w).length>38){x.fillText(line,600,y);y+=64;line=w}else line=line?line+' '+w:w}x.fillText(line,600,y);
+x.font='28px system-ui';x.fillStyle='#5c6f66';x.fillText('via '+s.source+' · only good things, with receipts',600,565);
+const a=document.createElement('a');a.download='good-ripple-card.png';a.href=c.toDataURL('image/png');a.click();toast('Ripple card downloaded')};
+function render(){const list=ALL.filter(s=>(cat==='All'||s.category===cat)&&(!query||(s.title+s.summary+s.source).toLowerCase().includes(query)));
+$('grid').innerHTML=list.length?list.map(card).join(''):'<p>No good things match that yet — try another ripple.</p>'}
+function hero(s){$('hero').innerHTML=`<div class="k">☀ Today's first ripple · ${esc(s.category)}</div>
+<h2>${esc(s.title)}</h2><p>${esc(s.summary||'')}</p>
+<p style="font-family:system-ui,sans-serif;font-size:14px">Source: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)} ↗</a> · ${when(s.date)} ·
+<button class="btn" onclick="copyLink('${slug(s)}')">Copy story link</button></p>`}
+fetch('data.json').then(r=>r.json()).then(d=>{ALL=d.stories;
+$('meta').innerHTML=`<b>${ALL.length} good things</b> · auto-refreshed ${when(d.generatedAt)} · sources: ${d.sources.join(' · ')}`;
+$('rejected').textContent=`In the latest sweep ${d.rejectedCount} headline(s) were turned away at the gate.`;
+const cats=['All',...new Set(ALL.map(s=>s.category))];
+$('chips').innerHTML=cats.map(c=>`<button class="chip${c===cat?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+$('chips').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on',ch.dataset.c===cat));render()}};
+hero(ALL[0]);render();
+const m=location.hash.match(/story=([\w-]+)/);
+if(m){const s=ALL.find(x=>slug(x)===m[1]);if(s){hero(s);setTimeout(()=>document.getElementById('c-'+m[1])?.scrollIntoView({behavior:'smooth',block:'center'}),300)}}
+}).catch(()=>{$('meta').textContent='Could not load stories — the ripple will be back shortly.'});
+$('q').oninput=e=>{query=e.target.value.toLowerCase();render()};
+$('shuffle').onclick=()=>{if(ALL.length)hero(ALL[Math.floor(Math.random()*ALL.length)]);scrollTo({top:0,behavior:'smooth'})};
+</script></body></html>
