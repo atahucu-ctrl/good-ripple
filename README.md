@@ -11,12 +11,12 @@ straight to the original source. No account needed to read it, mobile-friendly.
 
 ## How it stays fresh after the bounty
 
-Every 3 hours a GitHub Actions job runs `scripts/fetch_stories.py`, which:
+On every visit the page re-runs discovery live in the browser; the same logic in `scripts/fetch_stories.py` rebuilds the bundled snapshot, which:
 
 1. Pulls fresh stories from Good News Network, Reasons to be Cheerful and Happy Eco News (RSS).
 2. Rejects doom-framed / engagement-bait headlines in the open (the count is shown on the site).
 3. Deduplicates, categorizes (Planet / Science / Kindness / Health / Achievement), sorts by date.
-4. Commits a new `data.json`, which the static page renders.
+4. Writes `data.json`, the snapshot the static page renders before live-merging fresh stories.
 
 ## Features
 

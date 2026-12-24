@@ -57,10 +57,10 @@ footer a{color:var(--acc)}
 <main class="grid" id="grid"></main>
 
 <section class="panel"><h2>How the ripple keeps going</h2>
-<p>Every <b>3 hours</b> a GitHub Actions job re-runs the open-source discovery script
-(<code>scripts/fetch_stories.py</code>): it pulls fresh stories from
+<p>On <b>every visit</b> the page itself re-runs discovery in your browser (and the same
+open-source script, <code>scripts/fetch_stories.py</code>, rebuilds the bundled snapshot): it pulls fresh stories from
 <b>Good News Network</b>, <b>Reasons to be Cheerful</b> and <b>Happy Eco News</b>,
-deduplicates them, sorts by date, and commits a new <code>data.json</code> — so this page
+deduplicates them, sorts by date, and merges them over the bundled <code>data.json</code> snapshot — so this page
 keeps evolving long after the bounty ends, with no server and no account needed to read it.</p>
 <p><b>Filter, in the open:</b> headlines framed as doom or engagement bait
 (“you won't believe…”, “shocking…”, death/war/disaster framing) are rejected before they
@@ -101,7 +101,7 @@ function hero(s){$('hero').innerHTML=`<div class="k">☀ Today's first ripple ·
 <p style="font-family:system-ui,sans-serif;font-size:14px">Source: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)} ↗</a> · ${when(s.date)} ·
 <button class="btn" onclick="copyLink('${slug(s)}')">Copy story link</button></p>`}
 fetch('data.json').then(r=>r.json()).then(d=>{ALL=d.stories;
-$('meta').innerHTML=`<b>${ALL.length} good things</b> · auto-refreshed ${when(d.generatedAt)} · sources: ${d.sources.join(' · ')}`;
+$('meta').innerHTML=`<b>${ALL.length} good things</b> · snapshot ${when(d.generatedAt)}, live-checking now… · sources: ${d.sources.join(' · ')}`;
 $('rejected').textContent=`In the latest sweep ${d.rejectedCount} headline(s) were turned away at the gate.`;
 const cats=['All',...new Set(ALL.map(s=>s.category))];
 $('chips').innerHTML=cats.map(c=>`<button class="chip${c===cat?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
@@ -109,7 +109,15 @@ $('chips').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;document.qu
 hero(ALL[0]);render();
 const m=location.hash.match(/story=([\w-]+)/);
 if(m){const s=ALL.find(x=>slug(x)===m[1]);if(s){hero(s);setTimeout(()=>document.getElementById('c-'+m[1])?.scrollIntoView({behavior:'smooth',block:'center'}),300)}}
+liveRefresh();
 }).catch(()=>{$('meta').textContent='Could not load stories — the ripple will be back shortly.'});
+async function liveRefresh(){const feeds=[['Good News Network','https://www.goodnewsnetwork.org/feed/'],['Reasons to be Cheerful','https://reasonstobecheerful.world/feed/'],['Happy Eco News','https://www.happyeconews.com/feed/']];
+const REJECT=/(you won'?t believe|shocking|miracle cure|dead|killed|murder|attack|crisis|disaster|tragedy|scandal|lawsuit|arrested|horror|nightmare)/i;
+let added=0;for(const [name,url] of feeds){try{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));const j=await r.json();
+for(const it of (j.items||[])){if(REJECT.test(it.title))continue;if(ALL.some(s=>s.url===it.link))continue;
+ALL.push({title:it.title,url:it.link,source:name,date:new Date(it.pubDate.replace(' ','T')+'Z').toISOString(),summary:(it.description||'').replace(/<[^>]+>/g,'').slice(0,280),category:'Good Things'});added++}}catch(e){}}
+if(added){ALL.sort((a,b)=>new Date(b.date)-new Date(a.date));hero(ALL[0]);render()}
+$('meta').innerHTML=`<b>${ALL.length} good things</b> · live-checked just now (${added} new since snapshot) · sources: Good News Network · Reasons to be Cheerful · Happy Eco News`}
 $('q').oninput=e=>{query=e.target.value.toLowerCase();render()};
 $('shuffle').onclick=()=>{if(ALL.length)hero(ALL[Math.floor(Math.random()*ALL.length)]);scrollTo({top:0,behavior:'smooth'})};
 </script></body></html>
